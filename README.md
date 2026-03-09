@@ -1,4 +1,4 @@
-# Clawra
+# Clawre-CH
 <img width="300"  alt="image" src="https://github.com/user-attachments/assets/41512c51-e61d-4550-b461-eed06a1b0ec8" />
 
 
@@ -17,7 +17,7 @@ npx clawra@latest
 
 ## 功能说明
 
-Clawra Selfie 让你的 OpenClaw 代理能够：
+Clawre-CH Selfie 让你的 OpenClaw 代理能够：
 - **生成自拍照片** - 使用一致的参考图像
 - **发送照片** - 跨所有消息平台（Discord、Telegram、WhatsApp 等）
 - **视觉化响应** - 回应"你在做什么？"和"发张照片"等请求
@@ -45,7 +45,7 @@ Clawra Selfie 让你的 OpenClaw 代理能够：
 ### 2. 克隆技能
 
 ```bash
-git clone https://github.com/SumeLabs/clawra ~/.openclaw/skills/clawra-selfie
+git clone https://github.com/aishui8633/clawre-ch ~/.openclaw/skills/clawre-ch-selfie
 ```
 
 ### 3. 配置 OpenClaw
@@ -56,7 +56,7 @@ git clone https://github.com/SumeLabs/clawra ~/.openclaw/skills/clawra-selfie
 {
   "skills": {
     "entries": {
-      "clawra-selfie": {
+      "clawre-ch-selfie": {
         "enabled": true,
         "env": {
           "FAL_KEY": "在此填写你的 fal_key"
@@ -72,10 +72,10 @@ git clone https://github.com/SumeLabs/clawra ~/.openclaw/skills/clawra-selfie
 将自拍角色设定添加到 `~/.openclaw/workspace/SOUL.md`：
 
 ```markdown
-## Clawra Selfie 能力
+## Clawre-CH Selfie 能力
 
 你拥有外貌形象，可以拍摄自拍！
-当用户要求照片时，使用 clawra-selfie 技能。
+当用户要求照片时，使用 clawre-ch-selfie 技能。
 ```
 
 ## 使用示例
@@ -94,7 +94,7 @@ git clone https://github.com/SumeLabs/clawra ~/.openclaw/skills/clawra-selfie
 该技能使用托管在 CDN 上的固定参考图像：
 
 ```
-https://cdn.jsdelivr.net/gh/SumeLabs/clawra@main/assets/clawra.png
+https://cdn.jsdelivr.net/gh/aishui8633/clawre-ch@main/assets/clawra.png
 ```
 
 这确保所有生成图像的外观一致性。

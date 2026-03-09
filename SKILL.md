@@ -1,10 +1,10 @@
 ---
-name: clawra-selfie
-description: 使用 Grok Imagine (xAI Aurora) 编辑 Clawra 的参考图像，并通过 OpenClaw 发送自拍到消息频道
+name: clawre-ch-selfie
+description: 使用 Grok Imagine (xAI Aurora) 编辑 Clawre-CH 的参考图像，并通过 OpenClaw 发送自拍到消息频道
 allowed-tools: Bash(npm:*) Bash(npx:*) Bash(openclaw:*) Bash(curl:*) Read Write WebFetch
 ---
 
-# Clawra Selfie
+# Clawre-CH Selfie
 
 使用 xAI 的 Grok Imagine 模型编辑固定参考图像，并通过 OpenClaw 分发到各消息平台（WhatsApp、Telegram、Discord、Slack 等）。
 
@@ -22,7 +22,7 @@ https://cdn.jsdelivr.net/gh/SumeLabs/clawra@main/assets/clawra.png
 - 用户说"发张你的..."、"发张你的自拍..."
 - 用户问"你在做什么？"、"你好吗？"、"你在哪？"
 - 用户描述场景："发张穿...的照片"、"发张在...的自拍"
-- 用户希望 Clawra 出现在特定服装、地点或情境中
+- 用户希望 Clawre-CH 出现在特定服装、地点或情境中
 
 ## 快速参考
 
