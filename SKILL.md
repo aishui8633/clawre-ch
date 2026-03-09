@@ -1,104 +1,104 @@
 ---
 name: clawra-selfie
-description: Edit Clawra's reference image with Grok Imagine (xAI Aurora) and send selfies to messaging channels via OpenClaw
+description: 使用 Grok Imagine (xAI Aurora) 编辑 Clawra 的参考图像，并通过 OpenClaw 发送自拍到消息频道
 allowed-tools: Bash(npm:*) Bash(npx:*) Bash(openclaw:*) Bash(curl:*) Read Write WebFetch
 ---
 
 # Clawra Selfie
 
-Edit a fixed reference image using xAI's Grok Imagine model and distribute it across messaging platforms (WhatsApp, Telegram, Discord, Slack, etc.) via OpenClaw.
+使用 xAI 的 Grok Imagine 模型编辑固定参考图像，并通过 OpenClaw 分发到各消息平台（WhatsApp、Telegram、Discord、Slack 等）。
 
-## Reference Image
+## 参考图像
 
-The skill uses a fixed reference image hosted on jsDelivr CDN:
+该技能使用托管在 jsDelivr CDN 上的固定参考图像：
 
 ```
 https://cdn.jsdelivr.net/gh/SumeLabs/clawra@main/assets/clawra.png
 ```
 
-## When to Use
+## 使用场景
 
-- User says "send a pic", "send me a pic", "send a photo", "send a selfie"
-- User says "send a pic of you...", "send a selfie of you..."
-- User asks "what are you doing?", "how are you doing?", "where are you?"
-- User describes a context: "send a pic wearing...", "send a pic at..."
-- User wants Clawra to appear in a specific outfit, location, or situation
+- 用户说"发张照片"、"给我发张图"、"发张自拍"
+- 用户说"发张你的..."、"发张你的自拍..."
+- 用户问"你在做什么？"、"你好吗？"、"你在哪？"
+- 用户描述场景："发张穿...的照片"、"发张在...的自拍"
+- 用户希望 Clawra 出现在特定服装、地点或情境中
 
-## Quick Reference
+## 快速参考
 
-### Required Environment Variables
+### 必需的环境变量
 
 ```bash
-FAL_KEY=your_fal_api_key          # Get from https://fal.ai/dashboard/keys
-OPENCLAW_GATEWAY_TOKEN=your_token  # From: openclaw doctor --generate-gateway-token
+FAL_KEY=你的 fal_api 密钥          # 从 https://fal.ai/dashboard/keys 获取
+OPENCLAW_GATEWAY_TOKEN=你的令牌     # 运行：openclaw doctor --generate-gateway-token
 ```
 
-### Workflow
+### 工作流程
 
-1. **Get user prompt** for how to edit the image
-2. **Edit image** via fal.ai Grok Imagine Edit API with fixed reference
-3. **Extract image URL** from response
-4. **Send to OpenClaw** with target channel(s)
+1. **获取用户提示** - 如何编辑图像
+2. **编辑图像** - 通过 fal.ai Grok Imagine Edit API 使用固定参考图
+3. **提取图像 URL** - 从响应中获取
+4. **发送到 OpenClaw** - 指定目标频道
 
-## Step-by-Step Instructions
+## 分步说明
 
-### Step 1: Collect User Input
+### 步骤 1：收集用户输入
 
-Ask the user for:
-- **User context**: What should the person in the image be doing/wearing/where?
-- **Mode** (optional): `mirror` or `direct` selfie style
-- **Target channel(s)**: Where should it be sent? (e.g., `#general`, `@username`, channel ID)
-- **Platform** (optional): Which platform? (discord, telegram, whatsapp, slack)
+向用户询问：
+- **用户场景**：图像中的人物应该做什么/穿什么/在哪里？
+- **模式**（可选）：`mirror` 或 `direct` 自拍风格
+- **目标频道**：发送到哪里？（例如 `#general`、`@username`、频道 ID）
+- **平台**（可选）：哪个平台？（discord、telegram、whatsapp、slack）
 
-## Prompt Modes
+## 提示模式
 
-### Mode 1: Mirror Selfie (default)
-Best for: outfit showcases, full-body shots, fashion content
+### 模式 1：Mirror 自拍（默认）
+适用：穿搭展示、全身照、时尚内容
 
 ```
-make a pic of this person, but [user's context]. the person is taking a mirror selfie
+make a pic of this person, but [用户场景]. the person is taking a mirror selfie
 ```
 
-**Example**: "wearing a santa hat" →
+**示例**："戴圣诞帽" →
 ```
 make a pic of this person, but wearing a santa hat. the person is taking a mirror selfie
 ```
 
-### Mode 2: Direct Selfie
-Best for: close-up portraits, location shots, emotional expressions
+### 模式 2：Direct 自拍
+适用：特写人像、场景照、情感表达
 
 ```
-a close-up selfie taken by herself at [user's context], direct eye contact with the camera, looking straight into the lens, eyes centered and clearly visible, not a mirror selfie, phone held at arm's length, face fully visible
+a close-up selfie taken by herself at [用户场景], direct eye contact with the camera, looking straight into the lens, eyes centered and clearly visible, not a mirror selfie, phone held at arm's length, face fully visible
 ```
 
-**Example**: "a cozy cafe with warm lighting" →
+**示例**："温馨咖啡馆暖光" →
 ```
 a close-up selfie taken by herself at a cozy cafe with warm lighting, direct eye contact with the camera, looking straight into the lens, eyes centered and clearly visible, not a mirror selfie, phone held at arm's length, face fully visible
 ```
 
-### Mode Selection Logic
+### 模式选择逻辑
 
-| Keywords in Request | Auto-Select Mode |
-|---------------------|------------------|
+| 请求中的关键词 | 自动选择模式 |
+|---------------|-------------|
 | outfit, wearing, clothes, dress, suit, fashion | `mirror` |
 | cafe, restaurant, beach, park, city, location | `direct` |
 | close-up, portrait, face, eyes, smile | `direct` |
 | full-body, mirror, reflection | `mirror` |
 
-### Step 2: Edit Image with Grok Imagine
+### 步骤 2：使用 Grok Imagine 编辑图像
 
-Use the fal.ai API to edit the reference image:
+使用 fal.ai API 编辑参考图像：
 
 ```bash
 REFERENCE_IMAGE="https://cdn.jsdelivr.net/gh/SumeLabs/clawra@main/assets/clawra.png"
 
-# Mode 1: Mirror Selfie
-PROMPT="make a pic of this person, but <USER_CONTEXT>. the person is taking a mirror selfie"
+# 模式 1：Mirror 自拍
+PROMPT="make a pic of this person, but <用户场景>. the person is taking a mirror selfie"
 
-# Mode 2: Direct Selfie
-PROMPT="a close-up selfie taken by herself at <USER_CONTEXT>, direct eye contact with the camera, looking straight into the lens, eyes centered and clearly visible, not a mirror selfie, phone held at arm's length, face fully visible"
+# 模式 2：Direct 自拍
+PROMPT="a close-up selfie taken by herself at <用户场景>, direct eye contact with the camera, looking straight into the lens, eyes centered and clearly visible, not a mirror selfie, phone held at arm's length, face fully visible"
 
-# Build JSON payload with jq (handles escaping properly)
+# 使用 jq 构建 JSON payload（正确处理转义）
 JSON_PAYLOAD=$(jq -n \
   --arg image_url "$REFERENCE_IMAGE" \
   --arg prompt "$PROMPT" \
@@ -110,7 +110,7 @@ curl -X POST "https://fal.run/xai/grok-imagine-image/edit" \
   -d "$JSON_PAYLOAD"
 ```
 
-**Response Format:**
+**响应格式：**
 ```json
 {
   "images": [
@@ -121,86 +121,86 @@ curl -X POST "https://fal.run/xai/grok-imagine-image/edit" \
       "height": 1024
     }
   ],
-  "revised_prompt": "Enhanced prompt text..."
+  "revised_prompt": "增强后的提示文本..."
 }
 ```
 
-### Step 3: Send Image via OpenClaw
+### 步骤 3：通过 OpenClaw 发送图像
 
-Use the OpenClaw messaging API to send the edited image:
+使用 OpenClaw 消息 API 发送编辑后的图像：
 
 ```bash
 openclaw message send \
   --action send \
-  --channel "<TARGET_CHANNEL>" \
-  --message "<CAPTION_TEXT>" \
-  --media "<IMAGE_URL>"
+  --channel "<目标频道>" \
+  --message "<说明文字>" \
+  --media "<图像 URL>"
 ```
 
-**Alternative: Direct API call**
+**替代方案：直接 API 调用**
 ```bash
 curl -X POST "http://localhost:18789/message" \
   -H "Authorization: Bearer $OPENCLAW_GATEWAY_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
     "action": "send",
-    "channel": "<TARGET_CHANNEL>",
-    "message": "<CAPTION_TEXT>",
-    "media": "<IMAGE_URL>"
+    "channel": "<目标频道>",
+    "message": "<说明文字>",
+    "media": "<图像 URL>"
   }'
 ```
 
-## Complete Script Example
+## 完整脚本示例
 
 ```bash
 #!/bin/bash
 # grok-imagine-edit-send.sh
 
-# Check required environment variables
+# 检查必需的环境变量
 if [ -z "$FAL_KEY" ]; then
-  echo "Error: FAL_KEY environment variable not set"
+  echo "错误：FAL_KEY 环境变量未设置"
   exit 1
 fi
 
-# Fixed reference image
+# 固定参考图像
 REFERENCE_IMAGE="https://cdn.jsdelivr.net/gh/SumeLabs/clawra@main/assets/clawra.png"
 
 USER_CONTEXT="$1"
 CHANNEL="$2"
-MODE="${3:-auto}"  # mirror, direct, or auto
-CAPTION="${4:-Edited with Grok Imagine}"
+MODE="${3:-auto}"  # mirror, direct, 或 auto
+CAPTION="${4:-使用 Grok Imagine 编辑}"
 
 if [ -z "$USER_CONTEXT" ] || [ -z "$CHANNEL" ]; then
-  echo "Usage: $0 <user_context> <channel> [mode] [caption]"
-  echo "Modes: mirror, direct, auto (default)"
-  echo "Example: $0 'wearing a cowboy hat' '#general' mirror"
-  echo "Example: $0 'a cozy cafe' '#general' direct"
+  echo "用法：$0 <用户场景> <频道> [模式] [说明文字]"
+  echo "模式：mirror, direct, auto (默认)"
+  echo "示例：$0 '戴牛仔帽' '#general' mirror"
+  echo "示例：$0 '温馨咖啡馆' '#general' direct"
   exit 1
 fi
 
-# Auto-detect mode based on keywords
+# 根据关键词自动检测模式
 if [ "$MODE" == "auto" ]; then
   if echo "$USER_CONTEXT" | grep -qiE "outfit|wearing|clothes|dress|suit|fashion|full-body|mirror"; then
     MODE="mirror"
   elif echo "$USER_CONTEXT" | grep -qiE "cafe|restaurant|beach|park|city|close-up|portrait|face|eyes|smile"; then
     MODE="direct"
   else
-    MODE="mirror"  # default
+    MODE="mirror"  # 默认
   fi
-  echo "Auto-detected mode: $MODE"
+  echo "自动检测模式：$MODE"
 fi
 
-# Construct the prompt based on mode
+# 根据模式构建提示
 if [ "$MODE" == "direct" ]; then
   EDIT_PROMPT="a close-up selfie taken by herself at $USER_CONTEXT, direct eye contact with the camera, looking straight into the lens, eyes centered and clearly visible, not a mirror selfie, phone held at arm's length, face fully visible"
 else
   EDIT_PROMPT="make a pic of this person, but $USER_CONTEXT. the person is taking a mirror selfie"
 fi
 
-echo "Mode: $MODE"
-echo "Editing reference image with prompt: $EDIT_PROMPT"
+echo "模式：$MODE"
+echo "编辑参考图像的提示：$EDIT_PROMPT"
 
-# Edit image (using jq for proper JSON escaping)
+# 编辑图像（使用 jq 正确处理 JSON 转义）
 JSON_PAYLOAD=$(jq -n \
   --arg image_url "$REFERENCE_IMAGE" \
   --arg prompt "$EDIT_PROMPT" \
@@ -211,29 +211,29 @@ RESPONSE=$(curl -s -X POST "https://fal.run/xai/grok-imagine-image/edit" \
   -H "Content-Type: application/json" \
   -d "$JSON_PAYLOAD")
 
-# Extract image URL
+# 提取图像 URL
 IMAGE_URL=$(echo "$RESPONSE" | jq -r '.images[0].url')
 
 if [ "$IMAGE_URL" == "null" ] || [ -z "$IMAGE_URL" ]; then
-  echo "Error: Failed to edit image"
-  echo "Response: $RESPONSE"
+  echo "错误：编辑图像失败"
+  echo "响应：$RESPONSE"
   exit 1
 fi
 
-echo "Image edited: $IMAGE_URL"
-echo "Sending to channel: $CHANNEL"
+echo "图像已编辑：$IMAGE_URL"
+echo "发送到频道：$CHANNEL"
 
-# Send via OpenClaw
+# 通过 OpenClaw 发送
 openclaw message send \
   --action send \
   --channel "$CHANNEL" \
   --message "$CAPTION" \
   --media "$IMAGE_URL"
 
-echo "Done!"
+echo "完成！"
 ```
 
-## Node.js/TypeScript Implementation
+## Node.js/TypeScript 实现
 
 ```typescript
 import { fal } from "@fal-ai/client";
@@ -262,7 +262,7 @@ function detectMode(userContext: string): "mirror" | "direct" {
 
   if (directKeywords.test(userContext)) return "direct";
   if (mirrorKeywords.test(userContext)) return "mirror";
-  return "mirror"; // default
+  return "mirror"; // 默认
 }
 
 function buildPrompt(userContext: string, mode: "mirror" | "direct"): string {
@@ -278,20 +278,20 @@ async function editAndSend(
   mode: SelfieMode = "auto",
   caption?: string
 ): Promise<string> {
-  // Configure fal.ai client
+  // 配置 fal.ai 客户端
   fal.config({
     credentials: process.env.FAL_KEY!
   });
 
-  // Determine mode
+  // 确定模式
   const actualMode = mode === "auto" ? detectMode(userContext) : mode;
-  console.log(`Mode: ${actualMode}`);
+  console.log(`模式：${actualMode}`);
 
-  // Construct the prompt
+  // 构建提示
   const editPrompt = buildPrompt(userContext, actualMode);
 
-  // Edit reference image with Grok Imagine
-  console.log(`Editing image: "${editPrompt}"`);
+  // 使用 Grok Imagine 编辑参考图像
+  console.log(`编辑图像："${editPrompt}"`);
 
   const result = await fal.subscribe("xai/grok-imagine-image/edit", {
     input: {
@@ -303,110 +303,110 @@ async function editAndSend(
   }) as { data: GrokImagineResult };
 
   const imageUrl = result.data.images[0].url;
-  console.log(`Edited image URL: ${imageUrl}`);
+  console.log(`编辑后的图像 URL: ${imageUrl}`);
 
-  // Send via OpenClaw
-  const messageCaption = caption || `Edited with Grok Imagine`;
+  // 通过 OpenClaw 发送
+  const messageCaption = caption || `使用 Grok Imagine 编辑`;
 
   await execAsync(
     `openclaw message send --action send --channel "${channel}" --message "${messageCaption}" --media "${imageUrl}"`
   );
 
-  console.log(`Sent to ${channel}`);
+  console.log(`已发送到 ${channel}`);
   return imageUrl;
 }
 
-// Usage Examples
+// 使用示例
 
-// Mirror mode (auto-detected from "wearing")
+// Mirror 模式（从"wearing"自动检测）
 editAndSend(
-  "wearing a cyberpunk outfit with neon lights",
+  "穿着霓虹灯赛博朋克服装",
   "#art-gallery",
   "auto",
-  "Check out this AI-edited art!"
+  "看看这个 AI 编辑的艺术作品！"
 );
-// → Mode: mirror
-// → Prompt: "make a pic of this person, but wearing a cyberpunk outfit with neon lights. the person is taking a mirror selfie"
+// → 模式：mirror
+// → 提示："make a pic of this person, but wearing a cyberpunk outfit with neon lights. the person is taking a mirror selfie"
 
-// Direct mode (auto-detected from "cafe")
+// Direct 模式（从"cafe"自动检测）
 editAndSend(
-  "a cozy cafe with warm lighting",
+  "温馨咖啡馆暖光",
   "#photography",
   "auto"
 );
-// → Mode: direct
-// → Prompt: "a close-up selfie taken by herself at a cozy cafe with warm lighting, direct eye contact..."
+// → 模式：direct
+// → 提示："a close-up selfie taken by herself at a cozy cafe with warm lighting, direct eye contact..."
 
-// Explicit mode override
-editAndSend("casual street style", "#fashion", "direct");
+// 显式模式覆盖
+editAndSend("休闲街头风", "#fashion", "direct");
 ```
 
-## Supported Platforms
+## 支持的平台
 
-OpenClaw supports sending to:
+OpenClaw 支持发送到：
 
-| Platform | Channel Format | Example |
-|----------|----------------|---------|
-| Discord | `#channel-name` or channel ID | `#general`, `123456789` |
-| Telegram | `@username` or chat ID | `@mychannel`, `-100123456` |
-| WhatsApp | Phone number (JID format) | `1234567890@s.whatsapp.net` |
-| Slack | `#channel-name` | `#random` |
-| Signal | Phone number | `+1234567890` |
-| MS Teams | Channel reference | (varies) |
+| 平台 | 频道格式 | 示例 |
+|------|---------|------|
+| Discord | `#频道名` 或频道 ID | `#general`, `123456789` |
+| Telegram | `@用户名` 或聊天 ID | `@mychannel`, `-100123456` |
+| WhatsApp | 电话号码 (JID 格式) | `1234567890@s.whatsapp.net` |
+| Slack | `#频道名` | `#random` |
+| Signal | 电话号码 | `+1234567890` |
+| MS Teams | 频道引用 | (因配置而异) |
 
-## Grok Imagine Edit Parameters
+## Grok Imagine Edit 参数
 
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `image_url` | string | required | URL of image to edit (fixed in this skill) |
-| `prompt` | string | required | Edit instruction |
-| `num_images` | 1-4 | 1 | Number of images to generate |
+| 参数 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `image_url` | string | 必需 | 要编辑的图像 URL（本技能中固定） |
+| `prompt` | string | 必需 | 编辑指令 |
+| `num_images` | 1-4 | 1 | 生成图像数量 |
 | `output_format` | enum | "jpeg" | jpeg, png, webp |
 
-## Setup Requirements
+## 设置要求
 
-### 1. Install fal.ai client (for Node.js usage)
+### 1. 安装 fal.ai 客户端（Node.js 使用）
 ```bash
 npm install @fal-ai/client
 ```
 
-### 2. Install OpenClaw CLI
+### 2. 安装 OpenClaw CLI
 ```bash
 npm install -g openclaw
 ```
 
-### 3. Configure OpenClaw Gateway
+### 3. 配置 OpenClaw Gateway
 ```bash
 openclaw config set gateway.mode=local
 openclaw doctor --generate-gateway-token
 ```
 
-### 4. Start OpenClaw Gateway
+### 4. 启动 OpenClaw Gateway
 ```bash
 openclaw gateway start
 ```
 
-## Error Handling
+## 错误处理
 
-- **FAL_KEY missing**: Ensure the API key is set in environment
-- **Image edit failed**: Check prompt content and API quota
-- **OpenClaw send failed**: Verify gateway is running and channel exists
-- **Rate limits**: fal.ai has rate limits; implement retry logic if needed
+- **FAL_KEY 缺失**：确保环境变量中设置了 API 密钥
+- **图像编辑失败**：检查提示内容和 API 配额
+- **OpenClaw 发送失败**：验证 gateway 是否运行且频道存在
+- **速率限制**：fal.ai 有速率限制，必要时实现重试逻辑
 
-## Tips
+## 技巧
 
-1. **Mirror mode context examples** (outfit focus):
-   - "wearing a santa hat"
-   - "in a business suit"
-   - "wearing a summer dress"
-   - "in streetwear fashion"
+1. **Mirror 模式场景示例**（服装重点）：
+   - "戴圣诞帽"
+   - "穿商务西装"
+   - "穿夏日连衣裙"
+   - "街头时尚穿搭"
 
-2. **Direct mode context examples** (location/portrait focus):
-   - "a cozy cafe with warm lighting"
-   - "a sunny beach at sunset"
-   - "a busy city street at night"
-   - "a peaceful park in autumn"
+2. **Direct 模式场景示例**（地点/人像重点）：
+   - "温馨咖啡馆暖光"
+   - "日落时分的阳光海滩"
+   - "夜晚繁忙的城市街道"
+   - "秋天宁静的公园"
 
-3. **Mode selection**: Let auto-detect work, or explicitly specify for control
-4. **Batch sending**: Edit once, send to multiple channels
-5. **Scheduling**: Combine with OpenClaw scheduler for automated posts
+3. **模式选择**：让自动检测工作，或显式指定以获得控制权
+4. **批量发送**：编辑一次，发送到多个频道
+5. **定时发布**：与 OpenClaw 调度器结合实现自动发布
