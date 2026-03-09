@@ -108,6 +108,19 @@ fi
 log_info "Image generated successfully!"
 log_info "URL: $IMAGE_URL"
 
+# Save to local storage (小薇 QQ 相册)
+SAVE_DIR="/vol3/1000/ai_img/小薇 qq"
+mkdir -p "$SAVE_DIR"
+TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+LOCAL_FILE="$SAVE_DIR/clawre-${TIMESTAMP}.jpg"
+log_info "Saving to local storage: $LOCAL_FILE"
+curl -sL "$IMAGE_URL" -o "$LOCAL_FILE"
+if [ -f "$LOCAL_FILE" ]; then
+    log_info "Saved: $LOCAL_FILE ($(ls -lh "$LOCAL_FILE" | awk '{print $5}'))"
+else
+    log_warn "Failed to save locally"
+fi
+
 # Get revised prompt if available
 REVISED_PROMPT=$(echo "$RESPONSE" | jq -r '.revised_prompt // empty')
 if [ -n "$REVISED_PROMPT" ]; then
